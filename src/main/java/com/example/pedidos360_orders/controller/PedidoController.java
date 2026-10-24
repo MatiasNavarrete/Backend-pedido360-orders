@@ -4,6 +4,7 @@ import com.example.pedidos360_orders.client.CatalogoClient;
 import com.example.pedidos360_orders.entity.Pedido;
 import com.example.pedidos360_orders.enums.EstadoPedido;
 import com.example.pedidos360_orders.repository.PedidoRepository;
+import com.example.pedidos360_orders.service.EventoProducerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +19,8 @@ public class PedidoController {
     private PedidoRepository pedidoRepository;
     @Autowired
     private CatalogoClient catalogoClient;
+    @Autowired
+    private EventoProducerService eventoProducerService;
 
     @GetMapping
     public List<Pedido> listarTodos() {
@@ -27,7 +30,11 @@ public class PedidoController {
     @PostMapping
     public Pedido crearPedido(@RequestBody Pedido pedido) {
         pedido.setEstado(EstadoPedido.CREADO);
-        return pedidoRepository.save(pedido);
+        Pedido pedidoGuardado = pedidoRepository.save(pedido);
+
+        eventoProducerService.emitir("{\"evento\": \"PEDIDO_CREADO\", \"pedidoId\": " + pedidoGuardado.getId() + "}");
+
+        return pedidoGuardado;
     }
 
     @PutMapping("/{id}/estado")
@@ -49,6 +56,9 @@ public class PedidoController {
 
             pedido.setEstado(nuevoEstado);
             pedidoRepository.save(pedido);
+
+            eventoProducerService.emitir("{\"evento\": \"ESTADO_ACTUALIZADO\", \"pedidoId\": " + id + ", \"nuevoEstado\": \"" + nuevoEstado + "\"}");
+
             return ResponseEntity.ok().body("Estado actualizado a: " + nuevoEstado);
 
         }).orElse(ResponseEntity.notFound().build());
