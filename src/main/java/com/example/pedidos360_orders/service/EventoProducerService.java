@@ -21,7 +21,6 @@ public class EventoProducerService {
     }
 
     public void emitir(String mensajeJson) {
-        System.out.println("Simulación: Evento de compra enviado a la cola");
-        //senderClient.sendMessage(new ServiceBusMessage(mensajeJson));
+        senderClient.sendMessage(new ServiceBusMessage(mensajeJson));
     }
 }

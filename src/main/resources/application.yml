@@ -1,12 +1,12 @@
 app:
   mensajeria:
-    cola-destino: "auditoria-queue"
+    cola-destino: "cola-pedidos"
 
 spring:
   cloud:
     azure:
       servicebus:
-        connection-string: "Endpoint=sb://dummy.servicebus.windows.net/;SharedAccessKeyName=dummy;SharedAccessKey=dummyKey123="
+        connection-string: "Endpoint=sb://sb-pedidos360-admin.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=+KfC7BReo8KZlYU0J7rMTqNVEEjnZzYXZ+ASbKEgY/I="
   datasource:
     url:   jdbc:mysql://localhost:3306/pedidos360_orders?createDatabaseIfNotExist=true
     username: root
