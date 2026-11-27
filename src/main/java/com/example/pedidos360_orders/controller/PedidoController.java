@@ -5,6 +5,7 @@ import com.example.pedidos360_orders.entity.Pedido;
 import com.example.pedidos360_orders.enums.EstadoPedido;
 import com.example.pedidos360_orders.repository.PedidoRepository;
 import com.example.pedidos360_orders.service.EventoProducerService;
+import com.example.pedidos360_orders.service.OrdersKafkaProducerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,6 +22,8 @@ public class PedidoController {
     private CatalogoClient catalogoClient;
     @Autowired
     private EventoProducerService eventoProducerService;
+    @Autowired
+    private OrdersKafkaProducerService ordersKafkaProducerService;
 
     @GetMapping
     public List<Pedido> listarTodos() {
@@ -33,6 +36,12 @@ public class PedidoController {
         Pedido pedidoGuardado = pedidoRepository.save(pedido);
 
         eventoProducerService.emitir("{\"evento\": \"PEDIDO_CREADO\", \"pedidoId\": " + pedidoGuardado.getId() + "}");
+        ordersKafkaProducerService.publicarPedidoCreado(
+                pedidoGuardado.getId(),
+                pedidoGuardado.getProductoId(),
+                pedidoGuardado.getCantidad(),
+                pedidoGuardado.getEstado().name()
+        );
 
         return pedidoGuardado;
     }
@@ -58,6 +67,12 @@ public class PedidoController {
             pedidoRepository.save(pedido);
 
             eventoProducerService.emitir("{\"evento\": \"ESTADO_ACTUALIZADO\", \"pedidoId\": " + id + ", \"nuevoEstado\": \"" + nuevoEstado + "\"}");
+            ordersKafkaProducerService.publicarEstadoActualizado(
+                    pedido.getId(),
+                    pedido.getProductoId(),
+                    pedido.getCantidad(),
+                    nuevoEstado.name()
+            );
 
             return ResponseEntity.ok().body("Estado actualizado a: " + nuevoEstado);
 
