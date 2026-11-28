@@ -2,9 +2,14 @@ app:
   mensajeria:
     cola-destino: "cola-pedidos"
   kafka:
+    consumer:
+      group-id: orders-catalogo-group
+      concurrencia: 1
     topicos:
       pedidos: ${APP_KAFKA_TOPICO_PEDIDOS:pedidos-eventos}
       estados: ${APP_KAFKA_TOPICO_ESTADOS:pedidos-estados}
+      catalogo: ${APP_KAFKA_TOPICO_CATALOGO:catalogo-eventos}
+      dlt: ${APP_KAFKA_TOPICO_DLT:pedidos360-dlt}
 
 spring:
   cloud:
@@ -12,7 +17,7 @@ spring:
       servicebus:
         connection-string: "Endpoint=sb://sb-pedidos360-admin.servicebus.windows.net/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=+KfC7BReo8KZlYU0J7rMTqNVEEjnZzYXZ+ASbKEgY/I="
   datasource:
-    url:   jdbc:mysql://localhost:3306/pedidos360_orders?createDatabaseIfNotExist=true
+    url: jdbc:mysql://localhost:3306/pedidos360_orders?createDatabaseIfNotExist=true
     username: root
     password:
     driver-class-name: com.mysql.cj.jdbc.Driver
@@ -21,12 +26,7 @@ spring:
       ddl-auto: update
     show-sql: true
   kafka:
-    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
-    producer:
-      key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
-      properties:
-        spring.json.add.type.headers: false
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093}
 
 server:
   port: 8083
